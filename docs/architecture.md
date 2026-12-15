@@ -1,6 +1,6 @@
 # Техническая реализация
 
-> Часть проекта [BusFlow](../README.md). Связанные документы: [YOLO](cv-model.md), [прогноз и fusion](forecast-and-fusion.md).
+> Часть проекта [ORUN](../README.md). Связанные документы: [YOLO](cv-model.md), [прогноз и fusion](forecast-and-fusion.md).
 
 ## Стек
 
@@ -47,7 +47,7 @@
 ## Структура репозитория (план)
 
 ```
-BusFlow/
+ORUN/
 ├── cv/          # YOLO-инференс, подсчёт, оценка качества, отправка в API
 ├── backend/     # FastAPI, fusion, прогноз, WebSocket
 ├── frontend/    # PWA (React + Vite): пассажир + /dashboard
