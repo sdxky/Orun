@@ -70,7 +70,7 @@ export async function fetchAlternatives(busId: string, signal: AbortSignal): Pro
   }))
 }
 
-// Demo panel next to the phone (backend/demo.py, on only with DEMO_CONTROLS=1).
+// Demo panel next to the phone (backend/demo.py, on unless DEMO_CONTROLS=0).
 
 export async function fetchDemoEnabled(): Promise<boolean> {
   try {

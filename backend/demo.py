@@ -2,8 +2,9 @@
 Demo panel next to the phone in the web app: sets one bus's passenger count by
 hand, as a camera reading, so a pitch can show every level on cue.
 
-Off unless DEMO_CONTROLS=1: it lets anyone change the data, so keep it off on a
-public deployment. When off, the write endpoints answer 404.
+On by default so the deployed demo has it; DEMO_CONTROLS=0 turns it off (then
+the write endpoints answer 404). While on, anyone with the URL can change the
+data.
 """
 
 import os
@@ -16,7 +17,7 @@ from simulator import buses, update_occupancy
 
 router = APIRouter()
 
-ENABLED = os.getenv("DEMO_CONTROLS", "") == "1"
+ENABLED = os.getenv("DEMO_CONTROLS", "1") != "0"
 
 
 class ManualState(BaseModel):
