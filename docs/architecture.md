@@ -65,7 +65,7 @@ route_stops   (route_id, stop_id, seq)
 vehicles      (id, route_id, capacity, has_camera)
 trips         (id, route_id, vehicle_id, started_at)
 cv_readings   (id, vehicle_id, people_count, occupancy, mode: salon|door, ts, geom)
-reports       (id, user_id, trip_id | route_id+stop_id, level, created_at, geom)
+reports       (id, user_id, trip_id | route_id+stop_id, level: free|standing|heavy|full, created_at, geom)
 confirmations (report_id, user_id, agree: bool, created_at)
 users         (id, trust, reports_count)
 ```
