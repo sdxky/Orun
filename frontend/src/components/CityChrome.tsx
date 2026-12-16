@@ -13,7 +13,7 @@ import {
   Star,
   User,
 } from 'lucide-react'
-import { CENTER, ZOOM } from '../data/mock'
+import { CENTER, ZOOM } from '../data/map'
 
 // The city app's frame around the map (screen 1). Only «Транспорт», zoom and
 // "back to center" do something; the rest is the host app's navigation.

@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from simulator import buses
+from levels import CROWDED, LEVEL_IDS
 
 
 router = APIRouter()
@@ -24,15 +25,12 @@ def get_summary():
         "average_occupancy": round(
             total_passengers / total_capacity, 2
         ) if total_capacity else 0,
-        "low": sum(
-            b["level"] == "LOW" for b in buses
-        ),
-        "medium": sum(
-            b["level"] == "MEDIUM" for b in buses
-        ),
-        "high": sum(
-            b["level"] == "HIGH" for b in buses
-        ),
+        **{
+            level.lower(): sum(
+                b["level"] == level for b in buses
+            )
+            for level in LEVEL_IDS
+        },
         "over_capacity": sum(
             b["people_count"] > b["capacity"]
             for b in buses
@@ -64,7 +62,7 @@ def get_route_analytics():
         route["total_passengers"] += bus["people_count"]
         route["total_capacity"] += bus["capacity"]
 
-        if bus["level"] == "HIGH":
+        if bus["level"] in CROWDED:
             route["crowded_buses"] += 1
 
     for route in routes.values():

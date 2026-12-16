@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from simulator import buses
+from levels import CROWDED
 
 
 router = APIRouter()
@@ -33,7 +34,7 @@ def calculate_stats(vehicles):
             total_people / total_capacity, 2
         ) if total_capacity else 0,
         "crowded_buses": sum(
-            bus["level"] == "HIGH"
+            bus["level"] in CROWDED
             for bus in vehicles
         ),
         "camera_buses": sum(

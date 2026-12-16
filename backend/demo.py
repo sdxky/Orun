@@ -1,0 +1,74 @@
+"""
+Demo panel next to the phone in the web app: sets one bus's passenger count by
+hand, as a camera reading, so a pitch can show every level on cue.
+
+Off unless DEMO_CONTROLS=1: it lets anyone change the data, so keep it off on a
+public deployment. When off, the write endpoints answer 404.
+"""
+
+import os
+from datetime import datetime, timezone
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+
+from simulator import buses, update_occupancy
+
+
+router = APIRouter()
+
+ENABLED = os.getenv("DEMO_CONTROLS", "") == "1"
+
+
+class ManualState(BaseModel):
+    people_count: int = Field(ge=0, le=120)
+
+
+def find_bus(vehicle_id: int):
+
+    if not ENABLED:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    bus = next(
+        (b for b in buses if b["vehicle_id"] == vehicle_id),
+        None
+    )
+
+    if bus is None:
+        raise HTTPException(status_code=404, detail="Bus not found")
+
+    return bus
+
+
+@router.get("/api/demo")
+def get_demo():
+
+    return {"enabled": ENABLED}
+
+
+@router.put("/api/demo/buses/{vehicle_id}")
+def set_manual(vehicle_id: int, state: ManualState):
+
+    bus = find_bus(vehicle_id)
+
+    bus["manual"] = True
+    bus["people_count"] = state.people_count
+    bus["source"] = "CAMERA"
+    bus["camera_ts"] = datetime.now(timezone.utc).isoformat()
+
+    update_occupancy(bus)
+
+    return bus
+
+
+@router.delete("/api/demo/buses/{vehicle_id}")
+def release_manual(vehicle_id: int):
+    """Back to the simulation; a simulated camera takes over on the next tick."""
+
+    bus = find_bus(vehicle_id)
+
+    bus["manual"] = False
+    bus["source"] = "SIMULATION"
+
+    update_occupancy(bus)
+
+    return bus

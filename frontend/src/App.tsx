@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { DemoPanel } from './components/DemoPanel'
 import { StoreProvider } from './data/store'
 import { CityMap } from './screens/CityMap'
 
@@ -13,6 +14,8 @@ export default function App() {
             <Route path="*" element={<CityMap />} />
           </Routes>
         </div>
+        {/* Pitch controls beside the phone, wide screens only. */}
+        <DemoPanel />
       </BrowserRouter>
     </StoreProvider>
   )

@@ -1,6 +1,6 @@
-// Shapes mirror the planned backend API (docs/architecture.md).
+// Frontend shapes; src/data/api.ts converts the backend responses into them.
 
-/** camera: counted by YOLO in the cabin. estimate: from card payments and passenger reports. */
+/** camera: counted by YOLO in the cabin. estimate: no camera reading, the backend simulation. */
 export type Source = 'camera' | 'estimate'
 
 export interface Bus {
@@ -16,13 +16,12 @@ export interface Bus {
   range: [number, number] | null
   /** When the count was measured, ms since epoch. */
   ts: number
+  /** Passengers set by hand from the demo panel. */
+  manual: boolean
 }
 
 export interface Alternative {
   busId: string
+  /** Minutes until it reaches the stop, at least 1. */
   etaMin: number
-  /** Ride time for the same route, shown as «в пути 25 мин». */
-  rideMin?: number
-  /** Extra minutes compared with the crowded bus, shown as «+3 мин в пути». */
-  extraMin?: number
 }

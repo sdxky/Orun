@@ -1,7 +1,6 @@
 import { Bus as BusIcon, Clock, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { suggestsAlternatives } from '../data/levels'
-import { ALTERNATIVES } from '../data/mock'
 import type { Bus } from '../data/types'
 import { busLevel, loadDetails } from '../lib/bus'
 import { formatDateTime, isEstimate } from '../lib/time'
@@ -11,7 +10,7 @@ import { LevelBadge, LoadScale } from './indicators'
 export function BusPopup({ bus, showLoad }: { bus: Bus; showLoad: boolean }) {
   const level = busLevel(bus)
   const estimate = isEstimate(bus)
-  const canSuggest = suggestsAlternatives(level) && Boolean(ALTERNATIVES[bus.id])
+  const canSuggest = suggestsAlternatives(level)
 
   return (
     <div className="bus-popup">

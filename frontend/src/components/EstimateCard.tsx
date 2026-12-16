@@ -1,5 +1,5 @@
-import { Info, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
+import { useEffect } from 'react'
 import type { Bus } from '../data/types'
 import { busLevel, loadDetails } from '../lib/bus'
 import { formatAgo } from '../lib/time'
@@ -8,19 +8,12 @@ import { LevelBadge, LoadScale, RouteBadge } from './indicators'
 /** Screen 7: a bus without a working camera; occupancy is an estimate. */
 export function EstimateCard({ bus, onClose }: { bus: Bus; onClose: () => void }) {
   const level = busLevel(bus)
-  const [thanks, setThanks] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
-
-  useEffect(() => {
-    if (!thanks) return
-    const id = setTimeout(() => setThanks(false), 2200)
-    return () => clearTimeout(id)
-  }, [thanks])
 
   return (
     <section className="estimate-card" role="dialog" aria-labelledby="estimate-title">
@@ -57,22 +50,6 @@ export function EstimateCard({ bus, onClose }: { bus: Bus; onClose: () => void }
       </div>
       <LoadScale level={level} estimate />
       <p className="estimate-card__details">{loadDetails(bus)}</p>
-
-      <div className="estimate-card__info">
-        <Info size={18} aria-hidden="true" />
-        <p>
-          Камера в автобусе недоступна.
-          <br />
-          Считаем по оплатам картой и отметкам пассажиров.
-        </p>
-      </div>
-
-      <button type="button" className="button button--primary" onClick={() => setThanks(true)}>
-        Я в этом автобусе — отметить
-      </button>
-      <p className="estimate-card__toast" role="status" aria-live="polite">
-        {thanks ? 'Отметки скоро появятся в приложении' : ''}
-      </p>
     </section>
   )
 }

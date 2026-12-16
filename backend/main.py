@@ -10,11 +10,11 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi import HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 
-from simulator import buses, update_buses, update_occupancy
+from simulator import TICK_SECONDS, buses, update_buses, update_occupancy
 from models import CvReading
 from transport import router
-from reports import router as reports_router, apply_reports
 from history import router as history_router, save_history
+from demo import router as demo_router
 
 API_KEY = os.getenv("BUSFLOW_API_KEY", "")
 
@@ -27,9 +27,8 @@ FRONTEND_URL = os.getenv(
 async def simulation_loop():
     while True:
         update_buses()
-        apply_reports()
         save_history()
-        await asyncio.sleep(2)
+        await asyncio.sleep(TICK_SECONDS)
 
 
 @asynccontextmanager
@@ -67,9 +66,9 @@ app.add_middleware(
 
 
 app.include_router(router)
-app.include_router(reports_router)
 app.include_router(analytics_router)
 app.include_router(history_router)
+app.include_router(demo_router)
 
 
 @app.get("/")
@@ -141,6 +140,9 @@ async def receive_camera_data(
             bus["people_count"] = reading.people_count
 
             bus["source"] = "CAMERA"
+
+            # A real reading wins over the demo panel.
+            bus["manual"] = False
 
             bus["camera_ts"] = datetime.now(
                 timezone.utc

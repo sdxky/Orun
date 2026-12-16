@@ -9,11 +9,15 @@ import { CityPill, CityTabBar, MapControls, QuickActions } from '../components/C
 import { EstimateCard } from '../components/EstimateCard'
 import { Legend, OnboardingCard, OrunToggle } from '../components/Onboarding'
 import { NEUTRAL } from '../data/levels'
-import { CENTER, ZOOM } from '../data/mock'
-import { useStore } from '../data/useStore'
+import { CENTER, ZOOM } from '../data/map'
+import { useStore, type ConnectionStatus } from '../data/useStore'
 import type { Bus } from '../data/types'
 import { busLevel } from '../lib/bus'
 import { isEstimate } from '../lib/time'
+
+// Pins are rebuilt on every live update (2 s); reusing an icon with the same markup
+// keeps Leaflet from replacing the marker's DOM when only the position changed.
+const iconCache = new Map<string, L.DivIcon>()
 
 function pinIcon(bus: Bus, colored: boolean, selected: boolean): L.DivIcon {
   const { color, onColor } = colored ? busLevel(bus) : NEUTRAL
@@ -22,7 +26,17 @@ function pinIcon(bus: Bus, colored: boolean, selected: boolean): L.DivIcon {
   const html =
     `<div class="bus-pin" data-estimate="${estimate}" data-selected="${selected}" data-long="${route.length > 2}"` +
     ` style="--pin:${color};--on:${onColor}"><span class="bus-pin__circle">${route}</span><span class="bus-pin__tail"></span></div>`
-  return L.divIcon({ className: 'bus-pin-icon', html, iconSize: [44, 52], iconAnchor: [22, 52], popupAnchor: [0, -50] })
+  let icon = iconCache.get(html)
+  if (!icon) {
+    icon = L.divIcon({ className: 'bus-pin-icon', html, iconSize: [44, 52], iconAnchor: [22, 52], popupAnchor: [0, -50] })
+    iconCache.set(html, icon)
+  }
+  return icon
+}
+
+const STATUS_TEXT: Record<Exclude<ConnectionStatus, 'live'>, string> = {
+  connecting: 'Подключаемся к данным…',
+  offline: 'Нет связи с сервером, переподключаемся',
 }
 
 /**
@@ -31,7 +45,7 @@ function pinIcon(bus: Bus, colored: boolean, selected: boolean): L.DivIcon {
  * URL: / · /bus/:id · /bus/:id/alternatives, so the back button closes layers.
  */
 export function CityMap() {
-  const { byId, mapBuses, orunOn, onboarded } = useStore()
+  const { byId, buses, status, orunOn, onboarded } = useStore()
   const location = useLocation()
   const navigate = useNavigate()
   const [map, setMap] = useState<LeafletMap | null>(null)
@@ -46,9 +60,11 @@ export function CityMap() {
   const popupBusId = busMatch && selected && !showEstimate ? selected.id : null
 
   const pathRef = useRef(location.pathname)
+  const popupBusIdRef = useRef(popupBusId)
   useEffect(() => {
     pathRef.current = location.pathname
-  }, [location.pathname])
+    popupBusIdRef.current = popupBusId
+  }, [location.pathname, popupBusId])
 
   const close = useCallback(() => navigate('/'), [navigate])
 
@@ -62,8 +78,8 @@ export function CityMap() {
   }, [popupBusId, map])
 
   const icons = useMemo(
-    () => mapBuses.map((bus) => ({ bus, icon: pinIcon(bus, orunOn, bus.id === selected?.id) })),
-    [mapBuses, orunOn, selected?.id],
+    () => buses.map((bus) => ({ bus, icon: pinIcon(bus, orunOn, bus.id === selected?.id) })),
+    [buses, orunOn, selected?.id],
   )
 
   return (
@@ -91,6 +107,11 @@ export function CityMap() {
                 title={`Автобус №${bus.route}`}
                 eventHandlers={{
                   click: () => navigate(`/bus/${bus.id}`),
+                  // Pins mount when the first live update arrives, which can be after the
+                  // effect below ran (and StrictMode re-adds them): open the URL's popup here too.
+                  add: (e) => {
+                    if (popupBusIdRef.current === bus.id) (e.target as LeafletMarker).openPopup()
+                  },
                   // Closing the popup by hand (× or a map tap) returns to the map.
                   popupclose: () => {
                     if (pathRef.current === `/bus/${bus.id}`) navigate('/')
@@ -120,6 +141,11 @@ export function CityMap() {
         <div className="city__top">
           <CityPill />
           {(!onboarded || !showEstimate) && <OrunToggle />}
+          {status !== 'live' && (
+            <p className="connection-pill" role="status">
+              {STATUS_TEXT[status]}
+            </p>
+          )}
         </div>
         <MapControls map={map} />
         {orunOn && !showAlternatives && <Legend />}
