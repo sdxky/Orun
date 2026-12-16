@@ -1,0 +1,963 @@
+/* Tokens from the Figma spec frame «цвета». Sizes are Figma values / 3
+   (frames are 1320×2868 = 3× a 440×956 phone). */
+:root {
+  --accent: #3d8fe0;
+  --accent-dark: #2a74c4;
+  --text: #3a3a3a;
+  --muted: #8a8a8a;
+  --dark: #1e2a3a;
+  --card: #f5f7fa;
+  --line: #e6e9ee;
+  --white: #ffffff;
+
+  --tabbar-h: 89px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --shadow: 0 4px 14px rgb(30 42 58 / 0.14);
+
+  font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: #e9edf2;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Phone shell ---------- */
+
+.phone {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--white);
+  overflow: hidden;
+}
+
+@media (min-width: 520px) {
+  .phone {
+    width: 440px;
+    height: min(956px, calc(100dvh - 40px));
+    margin-top: max(20px, calc((100dvh - 956px) / 2));
+    border-radius: 44px;
+    box-shadow:
+      0 0 0 10px var(--dark),
+      0 30px 60px rgb(30 42 58 / 0.3);
+  }
+}
+
+/* ---------- Shared controls ---------- */
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 41px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.button--primary {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.button--small {
+  min-height: 34px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+}
+
+.route-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.level-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  padding: 0 9px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.level-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* 4-segment scale (popup «Load bar» 821×37 → 274×12). */
+.load-scale__bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  height: 12px;
+}
+
+.load-scale__segment:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.load-scale__segment:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+/* Estimate: dashed scale instead of solid segments (spec frame). */
+.load-scale[data-estimate='true'] .load-scale__segment[data-active='true'] {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 7px,
+    rgb(255 255 255 / 0.85) 7px 11px
+  );
+}
+
+.load-scale__labels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- City map (screen 1) ---------- */
+
+.city {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.city__map-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #eef1f4;
+}
+
+.map-attribution {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  z-index: 400;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.7);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.city__top {
+  position: absolute;
+  top: calc(var(--safe-top) + 40px);
+  right: 0;
+  left: 0;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.city__top > * {
+  pointer-events: auto;
+}
+
+/* «прямоугольник сверху» 517×145 → 172×48 */
+.city-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 172px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.city-pill svg {
+  color: var(--accent);
+}
+
+.chrome-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: var(--white);
+  color: var(--dark);
+}
+
+.chrome-button--square {
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+/* «квадратики справа» at x 1139, y 934 → right 12px, top 311px */
+.map-controls {
+  position: absolute;
+  top: calc(var(--safe-top) + 311px);
+  right: 12px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.map-controls__zoom {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* «первый/средний/третий квадрат снизу» → 48×48, gap 24, 15px above the bar */
+.quick-actions {
+  position: absolute;
+  right: 0;
+  bottom: 15px;
+  left: 0;
+  z-index: 500;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  pointer-events: none;
+}
+
+.quick-actions > * {
+  pointer-events: auto;
+}
+
+/* «большой синий блок» 1320×268 → 89px */
+.city-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--tabbar-h) + var(--safe-bottom));
+  padding: 0 18px var(--safe-bottom);
+  background: var(--accent);
+  color: var(--white);
+  z-index: 10;
+}
+
+.city-tabs__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--white);
+}
+
+/* «синее» 417×141 → 139×47 */
+.city-tabs__active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 139px;
+  height: 47px;
+  border-radius: 16px;
+  background: var(--accent-dark);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* ---------- Bus pins ---------- */
+
+.bus-pin-icon {
+  background: none;
+  border: 0;
+}
+
+/* «автобус N» 132×156 → 44×52: circle + tail, number inside, never rotated */
+.bus-pin {
+  position: relative;
+  width: 44px;
+  height: 52px;
+  transform-origin: 50% 100%;
+  transition: transform 0.15s;
+}
+
+.bus-pin[data-selected='true'] {
+  transform: scale(1.15);
+}
+
+.bus-pin__circle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: var(--pin);
+  box-shadow: 0 2px 6px rgb(30 42 58 / 0.35);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--on);
+  letter-spacing: -0.02em;
+}
+
+.bus-pin[data-long='true'] .bus-pin__circle {
+  font-size: 15px;
+}
+
+.bus-pin__tail {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  margin-left: -8px;
+  border-top: 12px solid var(--pin);
+  border-right: 8px solid transparent;
+  border-left: 8px solid transparent;
+}
+
+/* Estimate (no fresh camera data): dashed ring around the pin. */
+.bus-pin[data-estimate='true'] .bus-pin__circle {
+  border-style: dashed;
+  border-color: var(--dark);
+}
+
+/* ---------- Bus popup (screens 2–5) ---------- */
+
+.bus-popup-wrap .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 22px;
+  box-shadow: 0 8px 28px rgb(30 42 58 / 0.25);
+}
+
+.bus-popup-wrap .leaflet-popup-content {
+  width: 310px !important;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  font: inherit;
+  line-height: normal;
+}
+
+.bus-popup-wrap .leaflet-popup-tip {
+  width: 22px;
+  height: 22px;
+  box-shadow: none;
+}
+
+.bus-popup-wrap a.leaflet-popup-close-button {
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--card);
+  font: 18px/24px system-ui;
+  color: var(--muted);
+}
+
+.bus-popup {
+  padding: 15px 18px 16px;
+  color: var(--text);
+}
+
+.bus-popup__title {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--dark);
+}
+
+.bus-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bus-facts__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bus-facts__icon {
+  flex: none;
+  width: 27px;
+  color: var(--accent);
+  text-align: center;
+}
+
+.bus-facts__hash {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.bus-facts__main {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.bus-facts__label {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.bus-facts__value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.bus-load {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.bus-load__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.bus-load__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.bus-load__label svg {
+  color: var(--accent);
+}
+
+.bus-load__details {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text);
+}
+
+/* ---------- Estimate card (screen 7) ---------- */
+
+/* «Card estimate» 1120×1260 at (100, 260) → 373×420 at (33, 87) */
+.estimate-card {
+  position: absolute;
+  top: calc(var(--safe-top) + 87px);
+  right: 33px;
+  left: 33px;
+  z-index: 700;
+  padding: 16px 20px 18px;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 10px 32px rgb(30 42 58 / 0.25);
+}
+
+.estimate-card__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.estimate-card__title {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--dark);
+}
+
+.estimate-card__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-left: 44px;
+}
+
+.estimate-card__route {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: -44px;
+  font-size: 17px;
+  color: var(--dark);
+}
+
+.estimate-card__fact {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.estimate-card__hash {
+  position: absolute;
+  top: 2px;
+  left: -38px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.estimate-card__value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.estimate-card__load-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.estimate-card__load-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.estimate-card__details {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.estimate-card__info {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.estimate-card__info svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.estimate-card__toast {
+  min-height: 16px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Alternatives sheet (screen 6) ---------- */
+
+.sheet-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 800;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(30 42 58 / 0.35);
+  animation: fade-in 0.2s ease-out;
+}
+
+/* «Sheet» 1320×1270 at y 1330 → 423px tall, ends at the blue bar */
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 40px);
+  padding: 8px 20px 14px;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  background: var(--white);
+  animation: slide-up 0.25s ease-out;
+}
+
+.sheet__handle {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-bottom: 12px;
+  border-radius: 2px;
+  background: #d5d9e0;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 3px;
+}
+
+.sheet-head__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.sheet-head__text {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sheet__section {
+  margin: 18px 0 10px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.alt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+/* «Option» 1200×236 → 400×79 */
+.alt-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 79px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.alt-option__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.alt-option__title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.alt-option__when {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.alt-option__load {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.alt-option__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  align-self: stretch;
+  justify-content: space-between;
+}
+
+.alt-option__best {
+  font-size: 11px;
+  font-weight: 600;
+  color: #15803d;
+}
+
+/* ---------- First launch (screen 9) ---------- */
+
+/* «ORUN toggle» 780×110 → 260×37 */
+.orun-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 37px;
+  padding: 0 8px 0 7px;
+  border-radius: 19px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+  cursor: pointer;
+}
+
+.orun-toggle__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.orun-toggle__switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin-left: 4px;
+  border-radius: 11px;
+  background: #cfd5dd;
+  transition: background 0.15s;
+}
+
+.orun-toggle__switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--white);
+  transition: transform 0.15s;
+}
+
+.orun-toggle__input:checked + .orun-toggle__switch {
+  background: var(--accent);
+}
+
+.orun-toggle__input:checked + .orun-toggle__switch::after {
+  transform: translateX(16px);
+}
+
+.orun-toggle__input:focus-visible + .orun-toggle__switch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* «Legend» 1120×130 at y 2200 → 373×43, 91px above the blue bar */
+.legend {
+  position: absolute;
+  right: 33px;
+  bottom: 91px;
+  left: 33px;
+  z-index: 560;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 43px;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.legend__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.onboarding-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 550;
+}
+
+.onboarding-layer__dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(30 42 58 / 0.25);
+}
+
+/* «Onboarding» 1120×560 at (100, 420) → 373×187 at (33, 140) */
+.onboarding {
+  position: absolute;
+  top: calc(var(--safe-top) + 140px);
+  right: 33px;
+  left: 33px;
+  padding: 18px 20px 16px;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 10px 32px rgb(30 42 58 / 0.25);
+}
+
+.onboarding__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.onboarding__kicker {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.onboarding__title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.onboarding__text {
+  margin: 14px 0 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Leaflet colors every link inside the map; keep the popup button white. */
+.leaflet-container a.button--primary {
+  color: var(--white);
+}
+
+/* Narrow phones (≤380px): less side inset so cards keep one-line buttons. */
+@media (max-width: 380px) {
+  .estimate-card,
+  .onboarding {
+    right: 14px;
+    left: 14px;
+  }
+
+  .estimate-card {
+    top: calc(var(--safe-top) + 72px);
+    padding: 14px 16px 14px;
+  }
+
+  .estimate-card__facts {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .legend {
+    right: 14px;
+    left: 14px;
+  }
+}
