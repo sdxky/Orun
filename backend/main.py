@@ -4,16 +4,19 @@ import secrets
 
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
+from analytics import router as analytics_router
 
-from fastapi import FastAPI, WebSocket, Header
-from fastapi import WebSocketDisconnect, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 
 from simulator import buses, update_buses, update_occupancy
 from models import CvReading
+from transport import router
+from reports import router as reports_router, apply_reports
+from history import router as history_router, save_history
 
-
-API_KEY = os.getenv("BUSFLOW_API_KEY")
+API_KEY = os.getenv("BUSFLOW_API_KEY", "")
 
 FRONTEND_URL = os.getenv(
     "FRONTEND_URL",
@@ -21,21 +24,21 @@ FRONTEND_URL = os.getenv(
 )
 
 
-async def run_simulation():
-
+async def simulation_loop():
     while True:
-        await asyncio.sleep(2)
         update_buses()
+        apply_reports()
+        save_history()
+        await asyncio.sleep(2)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    task = asyncio.create_task(run_simulation())
+    task = asyncio.create_task(simulation_loop())
 
     try:
         yield
-
     finally:
         task.cancel()
 
@@ -44,49 +47,81 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="BusFlow API",
-    version="1.0.0",
+    title="Orun API",
+    version="1.2.0",
     lifespan=lifespan
 )
+
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
+        "http://127.0.0.1:5173",
         FRONTEND_URL
     ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
 )
 
 
+app.include_router(router)
+app.include_router(reports_router)
+app.include_router(analytics_router)
+app.include_router(history_router)
+
+
 @app.get("/")
-def home():
+def root():
     return {
-        "message": "BusFlow Backend is running",
-        "status": "online"
+        "project": "ORUN",
+        "status": "running"
+    }
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "ok",
+        "vehicles": len(buses)
     }
 
 
 @app.get("/api/buses")
-async def get_buses():
+def get_buses():
     return buses
 
 
+@app.get("/api/buses/{vehicle_id}")
+def get_bus(vehicle_id: int):
+
+    for bus in buses:
+
+        if bus["vehicle_id"] == vehicle_id:
+            return bus
+
+    raise HTTPException(
+        status_code=404,
+        detail="Bus not found"
+    )
+
+
 @app.post("/cv/readings")
-async def cv_readings(
-        reading: CvReading,
-        x_api_key: str | None = Header(default=None)
+async def receive_camera_data(
+    reading: CvReading,
+    x_api_key: str = Header(default="")
 ):
 
     if not API_KEY:
         raise HTTPException(
             status_code=503,
-            detail="API key is not configured"
+            detail="API key not configured"
         )
 
-    if not x_api_key or not secrets.compare_digest(
-        x_api_key.encode(), API_KEY.encode()
+    if not secrets.compare_digest(
+        x_api_key.encode(),
+        API_KEY.encode()
     ):
         raise HTTPException(
             status_code=401,
@@ -104,6 +139,7 @@ async def cv_readings(
                 )
 
             bus["people_count"] = reading.people_count
+
             bus["source"] = "CAMERA"
 
             bus["camera_ts"] = datetime.now(
@@ -128,7 +164,9 @@ async def live(websocket: WebSocket):
     try:
 
         while True:
+
             await websocket.send_json(buses)
+
             await asyncio.sleep(2)
 
     except WebSocketDisconnect:
