@@ -14,7 +14,7 @@ from simulator import buses, update_buses, update_occupancy
 from models import CvReading
 from transport import router
 from reports import router as reports_router, apply_reports
-
+from history import router as history_router, save_history
 
 API_KEY = os.getenv("BUSFLOW_API_KEY", "")
 
@@ -28,6 +28,7 @@ async def simulation_loop():
     while True:
         update_buses()
         apply_reports()
+        save_history()
         await asyncio.sleep(2)
 
 
@@ -68,6 +69,7 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(reports_router)
 app.include_router(analytics_router)
+app.include_router(history_router)
 
 
 @app.get("/")
