@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Backend for the dev/preview proxy: the app calls /api and /live on its own origin,
@@ -8,6 +8,18 @@ const backend = process.env.ORUN_BACKEND ?? 'http://localhost:8000'
 const proxy = {
   '/api': backend,
   '/live': { target: backend, ws: true },
+}
+
+// On Vercel (VERCEL=1 during its builds) the app has no backend of its own: without
+// VITE_API_URL it would call /api on the Vercel domain and only show «Нет связи».
+if (process.env.VERCEL === '1') {
+  const apiUrl = process.env.VITE_API_URL ?? loadEnv('production', process.cwd(), 'VITE_').VITE_API_URL
+  if (!apiUrl?.startsWith('https://')) {
+    throw new Error(
+      'Set VITE_API_URL to the backend over https (Vercel → Project Settings → Environment Variables), ' +
+        'e.g. https://orun-api.onrender.com',
+    )
+  }
 }
 
 // https://vite.dev/config/

@@ -15,6 +15,7 @@ from models import CvReading
 from transport import router
 from history import router as history_router, save_history
 from demo import router as demo_router
+import frontend
 
 API_KEY = os.getenv("BUSFLOW_API_KEY", "")
 
@@ -22,6 +23,10 @@ FRONTEND_URL = os.getenv(
     "FRONTEND_URL",
     "http://localhost:5173"
 )
+
+# Optional pattern for more frontend origins, e.g. every Vercel preview deploy:
+# https://orun(-[a-z0-9-]+)?\.vercel\.app
+FRONTEND_ORIGIN_REGEX = os.getenv("FRONTEND_ORIGIN_REGEX") or None
 
 
 async def simulation_loop():
@@ -59,6 +64,7 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         FRONTEND_URL
     ],
+    allow_origin_regex=FRONTEND_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
@@ -73,6 +79,11 @@ app.include_router(demo_router)
 
 @app.get("/")
 def root():
+
+    # The Railway image serves the app here (frontend.py).
+    if frontend.ENABLED:
+        return frontend.page("")
+
     return {
         "project": "ORUN",
         "status": "running"
@@ -173,3 +184,7 @@ async def live(websocket: WebSocket):
 
     except WebSocketDisconnect:
         pass
+
+
+# Last: its catch-all route must not shadow the API above.
+frontend.mount_frontend(app)
