@@ -1,6 +1,10 @@
 import random
 from datetime import datetime, timezone
 
+BUSES_PER_ROUTE = 5
+CAPACITY = 70
+SEATING_CAPACITY = 28
+
 tracks = {
     12: [
         (42.8750, 74.5900),
@@ -29,23 +33,31 @@ tracks = {
 
 buses = []
 
-for vehicle_id, route_number in enumerate(tracks, start=1):
+vehicle_id = 1
 
-    latitude, longitude = tracks[route_number][0]
+for route_number, track in tracks.items():
 
-    buses.append({
-        "vehicle_id": vehicle_id,
-        "route_number": route_number,
-        "capacity": 70,
-        "seating_capacity": 28,
-        "people_count": random.randint(10, 90),
-        "latitude": latitude,
-        "longitude": longitude,
-        "track_index": 0,
-        "has_camera": vehicle_id == 1,
-        "camera_ts": None,
-        "source": "SIMULATION"
-    })
+    for i in range(BUSES_PER_ROUTE):
+
+        track_index = i % len(track)
+
+        latitude, longitude = track[track_index]
+
+        buses.append({
+            "vehicle_id": vehicle_id,
+            "route_number": route_number,
+            "capacity": CAPACITY,
+            "seating_capacity": SEATING_CAPACITY,
+            "people_count": random.randint(10, 90),
+            "latitude": latitude,
+            "longitude": longitude,
+            "track_index": track_index,
+            "has_camera": vehicle_id == 1,
+            "camera_ts": None,
+            "source": "SIMULATION"
+        })
+
+        vehicle_id += 1
 
 
 def update_occupancy(bus):
@@ -55,7 +67,8 @@ def update_occupancy(bus):
     bus["occupancy"] = round(occupancy, 2)
 
     bus["available_seats"] = max(
-        0, bus["seating_capacity"] - bus["people_count"]
+        0,
+        bus["seating_capacity"] - bus["people_count"]
     )
 
     if occupancy < 0.5:
@@ -86,6 +99,7 @@ def update_buses():
         bus["longitude"] = longitude
 
         if bus["source"] == "CAMERA":
+
             camera_time = datetime.fromisoformat(
                 bus["camera_ts"]
             )
