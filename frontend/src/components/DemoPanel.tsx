@@ -21,7 +21,7 @@ const TRACK = `linear-gradient(to right, ${LEVELS.map((level, i) => {
 
 /**
  * Pitch helper beside the phone on wide screens, not part of the app: sets one
- * bus's passenger count by hand, as a camera reading (backend/demo.py, DEMO_CONTROLS=1).
+ * bus's passenger count by hand, as a camera reading (backend/demo.py, on unless DEMO_CONTROLS=0).
  */
 export function DemoPanel() {
   const { buses, byId, applyBus } = useStore()

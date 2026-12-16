@@ -36,7 +36,7 @@ pip install -r requirements.txt
 uvicorn main:app --reload   # must run from backend/: modules import each other without a package prefix
 ```
 
-Python 3.12 (`backend/Dockerfile` for the backend alone, listens on `$PORT`, default 8000). Env vars: `BUSFLOW_API_KEY` (without it `/cv/readings` answers 503), `FRONTEND_URL` (added to CORS next to `localhost:5173`), `FRONTEND_ORIGIN_REGEX` (optional CORS pattern, e.g. for Vercel preview deploys), `DEMO_CONTROLS=1` (turns on the demo panel endpoints; keep it off on a public deployment, anyone could change the data). No tests, linter or DB.
+Python 3.12 (`backend/Dockerfile` for the backend alone, listens on `$PORT`, default 8000). Env vars: `BUSFLOW_API_KEY` (without it `/cv/readings` answers 503), `FRONTEND_URL` (added to CORS next to `localhost:5173`), `FRONTEND_ORIGIN_REGEX` (optional CORS pattern, e.g. for Vercel preview deploys), `DEMO_CONTROLS` (demo panel endpoints, on by default; `DEMO_CONTROLS=0` turns them off, otherwise anyone with the URL can change the data). No tests, linter or DB.
 
 All state is module-level lists/dicts in memory, lost on restart. `simulation_loop` in `main.py` ticks every 2 s: `update_buses()` → `save_history()`.
 
@@ -46,7 +46,7 @@ All state is module-level lists/dicts in memory, lost on restart. `simulation_lo
 - `main.py`: `/api/buses`, `/api/buses/{id}`, `POST /cv/readings` (header `X-API-Key`), `WS /live` (whole bus list every 2 s), `/health`.
 - `transport.py`: `/api/routes` (polylines), `/api/stops`, `/stops/nearby?lat&lon` (top 5), `/stops/{id}/arrivals`, `/api/recommendations?stop_id` (top 3 by `eta + occupancy · 60`, same route only, no transfers), `/api/buses/{id}/alternatives` (the same ranking at the bus's next stop, only buses in a lower level, without the bus itself; this is what the frontend uses). `eta_seconds` and `estimated_eta_seconds` are the same: distance along the route at 20 km/h.
 - `frontend.py`: when `FRONTEND_DIST` points at a PWA build, serves it on the same origin: `/assets` with immutable caching, any other non-API path gets the file or `index.html` (no-cache); API prefixes stay 404. Mounted last in `main.py`; without the variable the backend is API-only.
-- `demo.py`: the demo panel's endpoints. `GET /api/demo` returns `{enabled}`; `PUT /api/demo/buses/{id}` `{people_count}` sets the count as a camera reading and sets `manual` on the bus; while it is set the simulator still moves the bus but leaves its passengers and source alone (a real `/cv/readings` clears it); `DELETE` hands the bus back to the simulation. Without `DEMO_CONTROLS=1` the write endpoints answer 404.
+- `demo.py`: the demo panel's endpoints. `GET /api/demo` returns `{enabled}`; `PUT /api/demo/buses/{id}` `{people_count}` sets the count as a camera reading and sets `manual` on the bus; while it is set the simulator still moves the bus but leaves its passengers and source alone (a real `/cv/readings` clears it); `DELETE` hands the bus back to the simulation. With `DEMO_CONTROLS=0` the write endpoints answer 404.
 - `levels.py`: the backend copy of the level scale, `FREE` / `STANDING` / `HEAVY` / `FULL` by passenger count; `CROWDED` (`HEAVY`, `FULL`) drives `crowded_buses`.
 - `analytics.py` + `history.py`: city hall dashboard data: `/analytics/summary`, `/analytics/routes`, `/analytics/heatmap`, `/analytics/history?route_number` (snapshot every 10 s, last 360 = 1 h).
 
