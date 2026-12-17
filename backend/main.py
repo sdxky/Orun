@@ -16,6 +16,7 @@ from transport import router
 from history import router as history_router, save_history
 from demo import router as demo_router
 import frontend
+import replay
 
 API_KEY = os.getenv("BUSFLOW_API_KEY", "")
 
@@ -32,6 +33,7 @@ FRONTEND_ORIGIN_REGEX = os.getenv("FRONTEND_ORIGIN_REGEX") or None
 async def simulation_loop():
     while True:
         update_buses()
+        replay.tick()
         save_history()
         await asyncio.sleep(TICK_SECONDS)
 
@@ -75,6 +77,7 @@ app.include_router(router)
 app.include_router(analytics_router)
 app.include_router(history_router)
 app.include_router(demo_router)
+app.include_router(replay.router)
 
 
 @app.get("/")
@@ -148,6 +151,10 @@ async def receive_camera_data(
                     detail="Bus has no camera"
                 )
 
+            if reading.vehicle_id == replay.VEHICLE_ID and replay.active():
+                raise HTTPException(409, "Recorded demo is playing")
+
+            bus.pop("data_origin", None)
             bus["people_count"] = reading.people_count
 
             bus["source"] = "CAMERA"

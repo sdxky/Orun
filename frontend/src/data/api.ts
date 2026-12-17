@@ -27,6 +27,7 @@ export interface ApiBus {
   /** ISO time of the last update of any kind (rewritten every tick). */
   ts: string
   source: 'CAMERA' | 'SIMULATION'
+  data_origin?: 'RECORDED_VIDEO'
   /** Set by the demo panel: the simulation leaves its passengers alone. */
   manual: boolean
 }
@@ -50,6 +51,7 @@ export function toBus(api: ApiBus): Bus {
     // `ts` changes every tick; for a camera the reading's own time decides staleness.
     ts: Date.parse(camera && api.camera_ts ? api.camera_ts : api.ts),
     manual: api.manual,
+    recorded: api.data_origin === 'RECORDED_VIDEO',
   }
 }
 
