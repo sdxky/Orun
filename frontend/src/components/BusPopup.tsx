@@ -51,6 +51,7 @@ export function BusPopup({ bus, showLoad }: { bus: Bus; showLoad: boolean }) {
           </div>
           <LoadScale level={level} estimate={estimate} />
           <p className="bus-load__details">{loadDetails(bus)}</p>
+          {bus.recorded && <p className="bus-load__details">Демо: данные из записи YOLO · GPS симулирован</p>}
           {canSuggest && (
             <Link to={`/bus/${bus.id}/alternatives`} className="button button--primary button--small">
               Найти свободнее

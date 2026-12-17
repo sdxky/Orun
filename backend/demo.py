@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from simulator import buses, update_occupancy
+import replay
 
 
 router = APIRouter()
@@ -51,6 +52,9 @@ def set_manual(vehicle_id: int, state: ManualState):
 
     bus = find_bus(vehicle_id)
 
+    if vehicle_id == replay.VEHICLE_ID and replay.active():
+        raise HTTPException(409, "Recorded demo is playing")
+    bus.pop("data_origin", None)
     bus["manual"] = True
     bus["people_count"] = state.people_count
     bus["source"] = "CAMERA"
@@ -67,6 +71,9 @@ def release_manual(vehicle_id: int):
 
     bus = find_bus(vehicle_id)
 
+    if vehicle_id == replay.VEHICLE_ID:
+        replay.stop()
+    bus.pop("data_origin", None)
     bus["manual"] = False
     bus["source"] = "SIMULATION"
 

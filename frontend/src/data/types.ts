@@ -18,6 +18,7 @@ export interface Bus {
   ts: number
   /** Passengers set by hand from the demo panel. */
   manual: boolean
+  recorded?: boolean
 }
 
 export interface Alternative {

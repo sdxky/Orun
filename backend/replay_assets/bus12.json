@@ -1,0 +1,60 @@
+{
+  "vehicle_id": 1,
+  "duration": 39.31230842911877,
+  "events": [
+    {
+      "time": 0,
+      "people_count": 65
+    },
+    {
+      "time": 4.108381226053639,
+      "people_count": 66
+    },
+    {
+      "time": 4.372222222222222,
+      "people_count": 67
+    },
+    {
+      "time": 8.744444444444444,
+      "people_count": 68
+    },
+    {
+      "time": 10.89286398467433,
+      "people_count": 69
+    },
+    {
+      "time": 11.420545977011495,
+      "people_count": 70
+    },
+    {
+      "time": 13.003591954022989,
+      "people_count": 71
+    },
+    {
+      "time": 15.07662835249042,
+      "people_count": 72
+    },
+    {
+      "time": 15.868151340996167,
+      "people_count": 73
+    },
+    {
+      "time": 17.601963601532567,
+      "people_count": 74
+    },
+    {
+      "time": 21.48419540229885,
+      "people_count": 75
+    },
+    {
+      "time": 23.821072796934864,
+      "people_count": 76
+    },
+    {
+      "time": 26.610249042145593,
+      "people_count": 77
+    }
+  ],
+  "mode": "boarding_only",
+  "origin": "recorded_yolo"
+}
